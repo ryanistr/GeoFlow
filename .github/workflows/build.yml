@@ -69,8 +69,14 @@ jobs:
           Remove-Item Env:QML2_IMPORT_PATH, Env:QML_IMPORT_PATH, Env:QT_PLUGIN_PATH -ErrorAction SilentlyContinue
           $env:QT_QPA_PLATFORM = 'windows'
           $env:QT_LOGGING_TO_CONSOLE = '1'
+          $env:QT_DEBUG_PLUGINS = '1'
+          $env:GEOFLOW_SCREENSHOT_OUT = "$dest\smoke.png"
           & "$dest\geoflow.exe" --smoke-test
-          if ($LASTEXITCODE) { throw "Smoke test failed: $LASTEXITCODE" }
+          if ($LASTEXITCODE) {
+            Get-WinEvent -FilterHashtable @{LogName='Application';Id=1000} -MaxEvents 3 | Format-List Message
+            throw "Smoke test failed: $LASTEXITCODE"
+          }
+          if (!(Test-Path "$dest\smoke.png")) { throw 'No window captured' }
       - uses: actions/upload-artifact@v4
         with:
           name: GeoFlow-${{ runner.os }}

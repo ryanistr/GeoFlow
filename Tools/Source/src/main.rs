@@ -95,11 +95,14 @@ fn main() -> ExitCode {
     let workspace = resolve_workspace(&args);
 
     if smoke_test {
+        eprintln!("Testing KMZ pipeline");
         if let Err(e) = synthetic_smoke_pipeline(&workspace) {
             eprintln!("smoke pipeline failed: {e}");
             return ExitCode::from(1);
         }
+        eprintln!("Testing Qt window");
         let rc = geoflow::ui::launch_gui(workspace, true);
+        eprintln!("Qt exited with {rc}");
         return if rc == 0 {
             ExitCode::SUCCESS
         } else {

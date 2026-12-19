@@ -1,0 +1,33 @@
+[package]
+name = "geoflow"
+version = "2.0.0"
+edition = "2024"
+description = "GeoFlow KMZ Organizer & Autoformer (Rust + Qt Quick)"
+
+[dependencies]
+anyhow = "1.0"
+thiserror = "2.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+zip = { version = "2.6", default-features = false, features = ["deflate-flate2", "flate2"] }
+flate2 = { version = "1.1", default-features = false, features = ["zlib-rs"] }
+quick-xml = "0.38"
+roxmltree = "0.20"
+regex = "1.13"
+memchr = "2.8"
+rustc-hash = "2.1"
+indexmap = "2.14"
+walkdir = "2.5"
+libc = "0.2"
+tempfile = "3.27"
+
+[build-dependencies]
+cc = "1.2"
+pkg-config = "0.3"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

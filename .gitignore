@@ -1,0 +1,15 @@
+/Input/
+/Output*/
+/Tools/Logs/
+target/
+dist/
+*.log
+*.tmp
+*.kmz
+*.kml
+*.xlsx
+*.csv
+*.tsv
+.env*
+.DS_Store
+Thumbs.db

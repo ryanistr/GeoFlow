@@ -1,0 +1,80 @@
+name: Desktop builds
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: Tools/Source
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qt6-base-dev qt6-declarative-dev qt6-qpa-plugins \
+            qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtquick-controls \
+            qml6-module-qtquick-templates qml6-module-qtquick-layouts qml6-module-qtqml-workerscript
+      - if: runner.os == 'Windows'
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - if: runner.os == 'Linux'
+        run: |
+          target/release/geoflow --smoke-test
+          cp target/release/geoflow geoflow-linux-x86_64
+          sha256sum geoflow-linux-x86_64 > geoflow-linux-x86_64.sha256
+      - if: runner.os == 'Windows'
+        run: |
+          mkdir bundle
+          Copy-Item target/release/geoflow.exe bundle/
+          windeployqt --release --qmldir qml bundle/geoflow.exe
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          Remove-Item Env:QML2_IMPORT_PATH, Env:QML_IMPORT_PATH, Env:QT_PLUGIN_PATH -ErrorAction SilentlyContinue
+          & ./bundle/geoflow.exe --smoke-test
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" windows.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GeoFlow-${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            Tools/Source/geoflow-linux-x86_64*
+            Tools/Source/GeoFlow-Setup.exe
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: packages
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --verify-tag \
+            --title "GeoFlow $GITHUB_REF_NAME" --generate-notes \
+            packages/GeoFlow-Setup.exe packages/geoflow-linux-x86_64{,.sha256}

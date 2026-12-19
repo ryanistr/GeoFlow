@@ -1,6 +1,6 @@
 [Setup]
 AppName=GeoFlow
-AppVersion=2.0.0
+AppVersion=2.0.1
 DefaultDirName={localappdata}\Programs\GeoFlow
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible

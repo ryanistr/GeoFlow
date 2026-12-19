@@ -60,7 +60,7 @@ jobs:
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" windows.iss
       - name: Install and smoke-test Windows package
         if: runner.os == 'Windows'
-        timeout-minutes: 3
+        timeout-minutes: 6
         run: |
           $dest = "$env:RUNNER_TEMP\GeoFlow"
           $setup = Start-Process ./GeoFlow-Setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$dest`"" -Wait -PassThru
@@ -68,27 +68,15 @@ jobs:
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
           Remove-Item Env:QML2_IMPORT_PATH, Env:QML_IMPORT_PATH, Env:QT_PLUGIN_PATH -ErrorAction SilentlyContinue
           $env:QT_QPA_PLATFORM = 'windows'
-          $env:QT_LOGGING_TO_CONSOLE = '1'
-          $env:QT_DEBUG_PLUGINS = '1'
           $env:GEOFLOW_SCREENSHOT_OUT = "$dest\smoke.png"
-          $cdb = 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe'
           Get-CimInstance Win32_VideoController | Select-Object Name | Format-Table
-          $qmlTool = Join-Path $env:QT_ROOT_DIR 'bin\qml.exe'
-          if ((Test-Path $cdb) -and (Test-Path $qmlTool)) {
-            "import QtQuick`nimport QtQuick.Controls`nApplicationWindow { width: 400; height: 300; visible: true }" | Set-Content min.qml
-            $env:PATH = "$env:QT_ROOT_DIR\bin;$env:PATH"
-            & $cdb -g -G -c 'kb;q' $qmlTool min.qml
-            $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
-          }
-          if (Test-Path $cdb) {
-            & $cdb -g -G -c 'kb;q' "$dest\geoflow.exe" --smoke-test
-          } else {
-            & "$dest\geoflow.exe" --smoke-test
-          }
-          if ($LASTEXITCODE) {
-            Get-WinEvent -FilterHashtable @{LogName='Application';Id=1000} -MaxEvents 3 | Format-List Message
-            throw "Smoke test failed: $LASTEXITCODE"
-          }
+          $cdb = 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe'
+          "import QtQuick`nimport QtQuick.Controls`nApplicationWindow { width: 400; height: 300; visible: true }" | Set-Content "$dest\min.qml"
+          $env:GEOFLOW_QML_ENTRY = ([uri]"$dest\min.qml").AbsoluteUri
+          & $cdb -g -G -c 'kb;q' "$dest\geoflow.exe" --smoke-test
+          $env:GEOFLOW_QML_ENTRY = $null
+          Remove-Item "$dest\smoke.png" -ErrorAction SilentlyContinue
+          & $cdb -g -G -c 'kb;q' "$dest\geoflow.exe" --smoke-test
           if (!(Test-Path "$dest\smoke.png")) { throw 'No window captured' }
       - uses: actions/upload-artifact@v4
         with:

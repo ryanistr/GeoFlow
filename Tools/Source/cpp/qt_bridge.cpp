@@ -193,9 +193,12 @@ extern "C" int geoflow_qt_run_app(
     if (!qEnvironmentVariableIsSet("QT_QPA_PLATFORMTHEME")) {
         qputenv("QT_QPA_PLATFORMTHEME", QByteArrayLiteral("generic"));
     }
+#ifndef Q_OS_WIN
+    // The Windows software renderer crashes at window creation; use its default RHI there.
     if (!qEnvironmentVariableIsSet("QT_QUICK_BACKEND") && !qEnvironmentVariableIsSet("QSG_RHI_BACKEND")) {
         QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
     }
+#endif
 
     QQuickStyle::setStyle(QStringLiteral("Basic"));
     QApplication app(argc, argv);

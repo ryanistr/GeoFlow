@@ -190,9 +190,12 @@ extern "C" int geoflow_qt_run_app(
     char arg0[] = "geoflow";
     char* argv[] = {arg0, nullptr};
 
+#ifndef Q_OS_WIN
+    // Windows needs its native platform theme; the generic one breaks window creation.
     if (!qEnvironmentVariableIsSet("QT_QPA_PLATFORMTHEME")) {
         qputenv("QT_QPA_PLATFORMTHEME", QByteArrayLiteral("generic"));
     }
+#endif
 #ifndef Q_OS_WIN
     // The Windows software renderer crashes at window creation; use its default RHI there.
     if (!qEnvironmentVariableIsSet("QT_QUICK_BACKEND") && !qEnvironmentVariableIsSet("QSG_RHI_BACKEND")) {

@@ -85,6 +85,7 @@ fn main() {
         build
             .flag("/std:c++17")
             .flag("/utf-8")
+            .flag("/permissive-")
             .flag("/Zc:__cplusplus")
             .define("NOMINMAX", None);
     }

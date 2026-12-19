@@ -42,17 +42,35 @@ jobs:
           target/release/geoflow --smoke-test
           cp target/release/geoflow geoflow-linux-x86_64
           sha256sum geoflow-linux-x86_64 > geoflow-linux-x86_64.sha256
-      - if: runner.os == 'Windows'
+      - name: Deploy Windows runtime
+        if: runner.os == 'Windows'
         run: |
           mkdir bundle
           Copy-Item target/release/geoflow.exe bundle/
-          windeployqt --release --qmldir qml bundle/geoflow.exe
+          windeployqt --release --no-compiler-runtime --qmldir qml bundle/geoflow.exe
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          $crt = Get-Item "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC143.CRT" | Sort-Object FullName -Descending | Select-Object -First 1
+          if (!$crt) { throw 'Missing MSVC x64 runtime' }
+          Copy-Item "$($crt.FullName)\*.dll" bundle/
+          Set-Content bundle/qt.conf "[Paths]`nPrefix=.`nQmlImports=qml" -Encoding ascii
+      - name: Build Windows installer
+        if: runner.os == 'Windows'
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" windows.iss
+      - name: Install and smoke-test Windows package
+        if: runner.os == 'Windows'
+        timeout-minutes: 3
+        run: |
+          $dest = "$env:RUNNER_TEMP\GeoFlow"
+          $setup = Start-Process ./GeoFlow-Setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$dest`"" -Wait -PassThru
+          if ($setup.ExitCode) { throw "Installer failed: $($setup.ExitCode)" }
           $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
           Remove-Item Env:QML2_IMPORT_PATH, Env:QML_IMPORT_PATH, Env:QT_PLUGIN_PATH -ErrorAction SilentlyContinue
-          & ./bundle/geoflow.exe --smoke-test
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" windows.iss
+          $env:QT_QPA_PLATFORM = 'windows'
+          $env:QT_LOGGING_TO_CONSOLE = '1'
+          & "$dest\geoflow.exe" --smoke-test
+          if ($LASTEXITCODE) { throw "Smoke test failed: $LASTEXITCODE" }
       - uses: actions/upload-artifact@v4
         with:
           name: GeoFlow-${{ runner.os }}

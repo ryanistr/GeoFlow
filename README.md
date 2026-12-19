@@ -71,7 +71,7 @@ GeoFlow can combine individual maps or start with a bulk KMZ. Each selected stag
 
 ## System requirements
 
-- **Linux:** x86-64 desktop with glibc 2.39 or newer and Qt 6 Quick. See the [Ubuntu and Arch package lists](docs/linux.md).
+- **Linux:** x86-64 desktop with glibc 2.39 or newer (the release is built on Ubuntu 24.04) and Qt 6 Quick. See the [Ubuntu and Arch package lists](docs/linux.md).
 - **Windows:** 64-bit Windows 10 or 11. The installer includes Qt.
 - **Both:** A writable workspace with room for the source maps, temporary files and finished projects.
 

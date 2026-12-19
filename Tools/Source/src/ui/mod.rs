@@ -2674,10 +2674,7 @@ pub fn launch_gui(workspace: PathBuf, smoke_test: bool) -> i32 {
         smoke_test,
     });
     let raw_ptr = Arc::into_raw(Arc::clone(&ctrl)) as *mut c_void;
-    let entry = CString::new(
-        std::env::var("GEOFLOW_QML_ENTRY").unwrap_or_else(|_| "qrc:/qml/Main.qml".to_string()),
-    )
-    .expect("valid CString");
+    let entry = CString::new("qrc:/qml/Main.qml").expect("valid CString");
 
     // SAFETY: raw_ptr remains valid while geoflow_qt_run_app runs; reclaimed right after return.
     let rc = unsafe {

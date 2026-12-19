@@ -1,6 +1,6 @@
 # Install GeoFlow on Linux
 
-Use an x86-64 Linux desktop with glibc 2.39 or newer, Bash, curl, coreutils and Qt 6 Quick. The release targets Ubuntu 24.04.
+Use an x86-64 Linux desktop with Bash, curl, coreutils and Qt 6 Quick. The release is built on Ubuntu 24.04, so it needs glibc 2.39 or newer.
 
 On Ubuntu 24.04, install the desktop dependencies first:
 

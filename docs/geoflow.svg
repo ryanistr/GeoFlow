@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 310" width="1200" height="310" role="img" aria-labelledby="title">
+  <title id="title">GeoFlow: fiber routes across the globe</title>
+  <defs>
+    <clipPath id="earth"><circle cx="927" cy="183" r="166"/></clipPath>
+  </defs>
+  <rect width="1200" height="310" fill="#0a2530"/>
+  <text x="78" y="181" fill="#f4faf9" font-family="DejaVu Sans,Arial,sans-serif" font-weight="700" font-size="110" letter-spacing="-6">Geo<tspan fill="#6ee1c3">Flow</tspan></text>
+  <g clip-path="url(#earth)">
+    <circle cx="927" cy="183" r="166" fill="#123e4c"/>
+    <path fill="#327771" d="M771 87l65-60 87-16 21 26-16 19-41 3-24 24 17 14 28-15 11 16-16 12 11 16-63 8-9 20-40 14-7-18 13-21-33 1zM848 150l47-6 26 13 29 1 17 38 34-5-15 27-23 16-6 38-32 42-18-9-8-50-19-25-40 2-23-28 6-31zM944 27l82 13 66 69 10 85-32-4-13-27-21 11-11 39-17-24-9-29-37-18-17-25-25-9 18-21 28 5 5-17-35-16zM986 252l-7 29 11-6 6-28z"/>
+    <g stroke="#a0dfd0" stroke-opacity=".28" fill="none" stroke-width="1.5">
+      <ellipse cx="927" cy="183" rx="83" ry="166"/>
+      <ellipse cx="927" cy="183" rx="144" ry="166"/>
+      <path d="M927 17v332M761 183h332M774 112q153-41 306 0M774 254q153 41 306 0M819 56q108-35 216 0"/>
+    </g>
+  </g>
+  <g fill="none" stroke="#6ee1c3" stroke-width="4">
+    <path d="M600 207h63q24 0 43-19Q828 53 974 155Q1050 207 1160 83"/>
+    <path d="M706 188Q835 266 974 155" stroke-width="2"/>
+  </g>
+  <g fill="#f4faf9">
+    <circle cx="600" cy="207" r="6"/><circle cx="706" cy="188" r="7"/>
+    <circle cx="840" cy="110" r="7"/><circle cx="974" cy="155" r="8"/><circle cx="1160" cy="83" r="6"/>
+  </g>
+</svg>

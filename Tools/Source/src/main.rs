@@ -76,12 +76,12 @@ fn synthetic_smoke_pipeline(workspace: &Path) -> Result<(), String> {
     if res.projects.is_empty() || !out_dir.join("summary.json").is_file() {
         return Err("smoke pipeline produced no output".to_string());
     }
-    let out_files = geoflow::task8_audit::collect_kmz_files(&out_dir);
-    let rep = geoflow::task8_audit::run_batch_audit(&out_files, None, None)?;
+    let out_files = geoflow::audit::collect_kmz_files(&out_dir);
+    let rep = geoflow::audit::run_batch_audit(&out_files, None, None)?;
     if rep.total_files == 0 {
         return Err("smoke validation produced zero audited files".to_string());
     }
-    let _ = geoflow::task8_audit::run_batch_fix_all(&rep, None, None)?;
+    let _ = geoflow::audit::run_batch_fix_all(&rep, None, None)?;
     Ok(())
 }
 

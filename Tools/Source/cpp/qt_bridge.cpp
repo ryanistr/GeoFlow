@@ -221,7 +221,7 @@ extern "C" int geoflow_qt_run_app(
     const QString appDir = QCoreApplication::applicationDirPath();
     QStringList importPaths;
     for (const QString& p : engine.importPathList()) {
-        if (p == appDir || p.startsWith(QStringLiteral("/mnt/"))) {
+        if (p == appDir) {
             continue;
         }
         importPaths.append(p);

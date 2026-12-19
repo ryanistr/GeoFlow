@@ -80,7 +80,7 @@ struct InnerState {
     results: Vec<ProjectSummary>,
     log_count: usize,
     want_resume: bool,
-    audit_report: Option<crate::task8_audit::Task8AuditReport>,
+    audit_report: Option<crate::audit::AuditReport>,
     audit_running: bool,
     fix_all_running: bool,
     metadata_table: Option<Arc<crate::metadata_table::MetadataTable>>,
@@ -1544,7 +1544,7 @@ fn handle_start_audit(ctrl: Arc<AppController>) {
     let files = if validate_source == "input" && !ctrl.inner.lock().unwrap().queue_files.is_empty() {
         ctrl.inner.lock().unwrap().queue_files.clone()
     } else {
-        crate::task8_audit::collect_kmz_files(&target_dir)
+        crate::audit::collect_kmz_files(&target_dir)
     };
 
     if files.is_empty() {
@@ -1642,7 +1642,7 @@ fn handle_start_audit(ctrl: Arc<AppController>) {
             );
         };
 
-        let audit_res = crate::task8_audit::run_batch_audit(
+        let audit_res = crate::audit::run_batch_audit(
             &files,
             Some(&ctrl_worker.cancel_flag),
             Some(&on_prog),
@@ -1691,7 +1691,7 @@ fn handle_start_audit(ctrl: Arc<AppController>) {
                     let _ = orchestrator::clear_visible_output(&output_dir);
                 }
 
-                let route = crate::task8_audit::FixRouteOptions {
+                let route = crate::audit::FixRouteOptions {
                     input_root: Some(input_dir.clone()),
                     output_root: Some(output_dir.clone()),
                     keep_structure,
@@ -1712,7 +1712,7 @@ fn handle_start_audit(ctrl: Arc<AppController>) {
                         false,
                     );
                 };
-                if let Ok(fixed_rep) = crate::task8_audit::run_batch_fix_all_routed(
+                if let Ok(fixed_rep) = crate::audit::run_batch_fix_all_routed(
                     rep,
                     Some(&route),
                     Some(&ctrl_worker.cancel_flag),
@@ -1744,7 +1744,7 @@ fn handle_start_audit(ctrl: Arc<AppController>) {
                     }
                 }
                 let report_path = output_dir.join("VERDICT_REPORT.md");
-                let _ = crate::task8_audit::export_verdict_report_markdown(&rep, &report_path);
+                let _ = crate::audit::export_verdict_report_markdown(&rep, &report_path);
                 push_log_batch(
                     &ctrl_worker,
                     vec![format!(
@@ -1864,7 +1864,7 @@ fn handle_run_fix_all(ctrl: Arc<AppController>) {
         if any_from_input {
             let _ = orchestrator::clear_visible_output(&output_dir);
         }
-        let route = crate::task8_audit::FixRouteOptions {
+        let route = crate::audit::FixRouteOptions {
             input_root: Some(input_dir),
             output_root: Some(output_dir.clone()),
             keep_structure,
@@ -1905,7 +1905,7 @@ fn handle_run_fix_all(ctrl: Arc<AppController>) {
             }
         };
 
-        match crate::task8_audit::run_batch_fix_all_routed(
+        match crate::audit::run_batch_fix_all_routed(
             &current_report,
             Some(&route),
             Some(&ctrl_worker.cancel_flag),
@@ -1913,7 +1913,7 @@ fn handle_run_fix_all(ctrl: Arc<AppController>) {
         ) {
             Ok(new_rep) => {
                 let report_path = output_dir.join("VERDICT_REPORT.md");
-                let _ = crate::task8_audit::export_verdict_report_markdown(&new_rep, &report_path);
+                let _ = crate::audit::export_verdict_report_markdown(&new_rep, &report_path);
                 let toast_msg = i18n::tr(&lang, "fix_toast_done")
                     .replace("{fixed}", &new_rep.fixed_count.to_string());
                 {
@@ -1978,16 +1978,16 @@ fn handle_run_fix_single(ctrl: Arc<AppController>, target_path: String) {
 
     let ctrl_worker = Arc::clone(&ctrl);
     std::thread::spawn(move || {
-        let route = crate::task8_audit::FixRouteOptions {
+        let route = crate::audit::FixRouteOptions {
             input_root: Some(input_dir),
             output_root: Some(output_dir.clone()),
             keep_structure,
             metadata: metadata_table,
         };
-        match crate::task8_audit::run_single_item_fix(&current_report, &target_path, Some(&route)) {
+        match crate::audit::run_single_item_fix(&current_report, &target_path, Some(&route)) {
             Ok((new_rep, fixed_item)) => {
                 let report_path = output_dir.join("VERDICT_REPORT.md");
-                let _ = crate::task8_audit::export_verdict_report_markdown(&new_rep, &report_path);
+                let _ = crate::audit::export_verdict_report_markdown(&new_rep, &report_path);
                 let prev_blk = fixed_item.previous_blocking.unwrap_or(fixed_item.blocking_count);
                 let toast_msg = i18n::tr(&lang, "single_fix_toast_done")
                     .replace("{name}", &fixed_item.filename)
@@ -2653,7 +2653,7 @@ extern "C" fn on_dispatch(ctx: *mut c_void, cmd_ptr: *const c_char, args_ptr: *c
             };
             if let Some(rep) = rep_opt {
                 let dest = out_dir.join("VERDICT_REPORT.md");
-                match crate::task8_audit::export_verdict_report_markdown(&rep, &dest) {
+                match crate::audit::export_verdict_report_markdown(&rep, &dest) {
                     Ok(()) => {
                         let msg = i18n::tr(&lang, "audit_export_done")
                             .replace("{path}", &dest.to_string_lossy());

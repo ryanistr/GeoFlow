@@ -13,7 +13,7 @@ use crate::i18n;
 use crate::metadata_table::MetadataPreview;
 use crate::orchestrator;
 use crate::pipeline::summary::ProjectSummary;
-use crate::task8_audit::Task8AuditReport;
+use crate::audit::AuditReport;
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -133,7 +133,7 @@ pub struct UiStateSnapshot {
     pub total_review: usize,
     pub log_count: usize,
     pub resume_banner: ResumeBannerInfo,
-    pub audit_report: Option<Task8AuditReport>,
+    pub audit_report: Option<AuditReport>,
     pub audit_running: bool,
     pub fix_all_running: bool,
     pub metadata_file_name: String,

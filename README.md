@@ -62,7 +62,7 @@ GeoFlow can combine individual maps or start with a bulk KMZ. Each selected stag
 
 ## Supported capabilities
 
-| Task | Coverage |
+| Capability | Coverage |
 | --- | --- |
 | Map intake | Individual KML and KMZ files, nested folders and multi-project KMZ archives |
 | Validation | Required asset groups, cable capacity and length, nearby duplicates, placement and styling |

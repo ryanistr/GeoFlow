@@ -17,7 +17,7 @@ pub mod passes;
 pub mod pipeline;
 pub mod resume;
 pub mod span_index;
-pub mod task8_audit;
+pub mod audit;
 pub mod ui;
 pub mod validator;
 pub mod xml_dom;

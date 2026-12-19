@@ -20,7 +20,7 @@ static RE_FDT_DELIVERED: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)(?:^|[^A-Z0-9])([A-Z]{2,4}-[A-Z0-9]{2,4}-[DF]\d{2}(?:-[A-Z0-9]+)*)(?:[^A-Z0-9]|$)")
         .unwrap()
 });
-static RE_FDT_TASK8_OPT: LazyLock<Regex> =
+static RE_FDT_OPT: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"[A-Z]{3}-[A-Z0-9]{3}-[DF]\d{2}").unwrap());
 static RE_VARIANT_TAG: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"__(\d+)(?:_|$)").unwrap());
 
@@ -72,7 +72,7 @@ pub struct AuditItem {
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
-pub struct Task8AuditReport {
+pub struct AuditReport {
     pub total_files: usize,
     pub valid_count: usize,
     pub require_update_count: usize,
@@ -409,7 +409,7 @@ pub fn audit_single_kmz(kmz_path: &Path) -> Result<AuditItem, String> {
     }
 }
 
-/// Strip GeoFlow/Task8 standardization stage suffixes from a KMZ/KML stem
+/// Strip GeoFlow standardization stage suffixes from a KMZ/KML stem
 /// (e.g. `TST-AAE-D04_LEVELS_STD_FOLDERED_STD_ICONS` -> `TST-AAE-D04`).
 pub fn clean_fixed_stem(stem: &str) -> String {
     let mut s = stem.trim().to_string();
@@ -726,7 +726,7 @@ pub fn fix_single_kmz_with_baseline(
     };
     let pre_blocking = known_pre_blocking.or_else(|| pre_sum.as_ref().map(|p| p.blocking_count));
 
-    // Stage A (Task8 optimize.rs + passes/*): clean REVIEW, dedup, snap slacks, move cables/JC,
+    // Stage A (optimize.rs + passes/*): clean REVIEW, dedup, snap slacks, move cables/JC,
     // then Stage B (fix_all.rs v4.70) on the optimized bytes.
     let work_bytes: Vec<u8> = if src_path
         .extension()
@@ -745,7 +745,7 @@ pub fn fix_single_kmz_with_baseline(
             Some(&opt_tmp.to_string_lossy()),
             true,
             false,
-            &RE_FDT_TASK8_OPT,
+            &RE_FDT_OPT,
         );
         let bytes_after_opt = match opt_res {
             Ok(Some(_)) => fs::read(&opt_tmp).unwrap_or_else(|_| raw_bytes.clone()),
@@ -794,7 +794,7 @@ pub fn fix_single_kmz_with_baseline(
         .unwrap_or("out");
     let tmp_out = parent.join(format!("{stem}.__fixing.kmz"));
 
-    // Guard against blocker regression (matching Task8 runner.rs).
+    // Guard against blocker regression (matching the validation runner).
     if let Some(prev_b) = pre_blocking
         && post_sum.blocking_count > prev_b
     {
@@ -831,7 +831,7 @@ pub fn fix_single_kmz(kmz_path: &Path) -> Result<AuditItem, String> {
     fix_single_kmz_to(kmz_path, &dst)
 }
 
-pub fn build_report_from_items(items: Vec<AuditItem>, elapsed_secs: f64) -> Task8AuditReport {
+pub fn build_report_from_items(items: Vec<AuditItem>, elapsed_secs: f64) -> AuditReport {
     let mut valid_count = 0;
     let mut require_update_count = 0;
     let mut invalid_count = 0;
@@ -861,7 +861,7 @@ pub fn build_report_from_items(items: Vec<AuditItem>, elapsed_secs: f64) -> Task
         )
     };
 
-    Task8AuditReport {
+    AuditReport {
         total_files: total,
         valid_count,
         require_update_count,
@@ -878,11 +878,11 @@ pub fn run_batch_audit(
     files: &[PathBuf],
     cancel: Option<&AtomicBool>,
     on_progress: Option<&(dyn Fn(usize, usize, &str) + Send + Sync)>,
-) -> Result<Task8AuditReport, String> {
+) -> Result<AuditReport, String> {
     let t0 = Instant::now();
     let total = files.len();
     if total == 0 {
-        return Ok(Task8AuditReport::default());
+        return Ok(AuditReport::default());
     }
 
     let worker_count = std::thread::available_parallelism()
@@ -960,11 +960,11 @@ pub fn run_batch_audit(
 }
 
 pub fn run_batch_fix_all_routed(
-    current_report: &Task8AuditReport,
+    current_report: &AuditReport,
     route: Option<&FixRouteOptions>,
     cancel: Option<&AtomicBool>,
     on_progress: Option<&(dyn Fn(usize, usize, &str) + Send + Sync)>,
-) -> Result<Task8AuditReport, String> {
+) -> Result<AuditReport, String> {
     let t0 = Instant::now();
     let mut updated_items = current_report.items.clone();
 
@@ -1096,18 +1096,18 @@ pub fn run_batch_fix_all_routed(
 }
 
 pub fn run_batch_fix_all(
-    current_report: &Task8AuditReport,
+    current_report: &AuditReport,
     cancel: Option<&AtomicBool>,
     on_progress: Option<&(dyn Fn(usize, usize, &str) + Send + Sync)>,
-) -> Result<Task8AuditReport, String> {
+) -> Result<AuditReport, String> {
     run_batch_fix_all_routed(current_report, None, cancel, on_progress)
 }
 
 pub fn run_single_item_fix(
-    current_report: &Task8AuditReport,
+    current_report: &AuditReport,
     target_path: &str,
     route: Option<&FixRouteOptions>,
-) -> Result<(Task8AuditReport, AuditItem), String> {
+) -> Result<(AuditReport, AuditItem), String> {
     let t0 = Instant::now();
     let mut updated_items = current_report.items.clone();
     let Some(idx) = updated_items.iter().position(|it| it.path == target_path) else {
@@ -1140,7 +1140,7 @@ pub fn run_single_item_fix(
     Ok((rep, fixed_item))
 }
 
-pub fn export_verdict_report_markdown(report: &Task8AuditReport, dest: &Path) -> Result<(), String> {
+pub fn export_verdict_report_markdown(report: &AuditReport, dest: &Path) -> Result<(), String> {
     let mut lines = Vec::new();
     lines.push("# FTTH Validation & Verdict Report".to_string());
     lines.push(String::new());

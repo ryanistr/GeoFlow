@@ -172,7 +172,7 @@ fn cmd_cli(args: &[String]) -> ExitCode {
     }
 }
 
-fn print_verdict_table(rep: &crate::task8_audit::Task8AuditReport) {
+fn print_verdict_table(rep: &crate::audit::AuditReport) {
     println!("\nAudit Verdict Summary: {}", rep.summary_text);
     println!("{:<4} {:<38} {:<20} {:<16} {:<10}", "No", "File Name", "Verdict", "Blockers", "PO");
     println!("{:-<92}", "");
@@ -201,7 +201,7 @@ fn run_cli_audit_flow(
     let out_kmz = if target_dir.is_file() {
         vec![target_dir.to_path_buf()]
     } else {
-        crate::task8_audit::collect_kmz_files(target_dir)
+        crate::audit::collect_kmz_files(target_dir)
     };
     if out_kmz.is_empty() {
         println!("No KMZ/KML files found in {} to validate.", target_dir.display());
@@ -211,7 +211,7 @@ fn run_cli_audit_flow(
     let on_p = |done: usize, total: usize, fname: &str| {
         println!("  [{done}/{total}] {fname}");
     };
-    let mut rep = match crate::task8_audit::run_batch_audit(&out_kmz, None, Some(&on_p)) {
+    let mut rep = match crate::audit::run_batch_audit(&out_kmz, None, Some(&on_p)) {
         Ok(r) => r,
         Err(e) => {
             eprintln!("Validation failed: {e}");
@@ -236,7 +236,7 @@ fn run_cli_audit_flow(
         let on_f = |done: usize, total: usize, fname: &str| {
             println!("  [fix {done}/{total}] {fname}");
         };
-        let route = out_dir_override.map(|od| crate::task8_audit::FixRouteOptions {
+        let route = out_dir_override.map(|od| crate::audit::FixRouteOptions {
             input_root: Some(if target_dir.is_dir() {
                 target_dir.to_path_buf()
             } else {
@@ -246,7 +246,7 @@ fn run_cli_audit_flow(
             keep_structure,
             metadata: None,
         });
-        rep = match crate::task8_audit::run_batch_fix_all_routed(
+        rep = match crate::audit::run_batch_fix_all_routed(
             &rep,
             route.as_ref(),
             None,
@@ -263,7 +263,7 @@ fn run_cli_audit_flow(
     }
 
     let report_md = report_base_dir.join("VERDICT_REPORT.md");
-    if let Err(e) = crate::task8_audit::export_verdict_report_markdown(&rep, &report_md) {
+    if let Err(e) = crate::audit::export_verdict_report_markdown(&rep, &report_md) {
         eprintln!("Failed to save report: {e}");
     } else {
         println!("\nVerdict report saved to: {}", report_md.display());

@@ -833,7 +833,7 @@ mod tests {
             assert_eq!(e.po, "100001_Batch1_Demo");
             assert_eq!(e.vendor, "EXAMPLE INDONESIA, PT");
 
-            let (name_with_meta, po, vendor) = crate::task8_audit::resolve_delivered_name(
+            let (name_with_meta, po, vendor) = crate::audit::resolve_delivered_name(
                 Path::new("Input/April/TST-AAB-D06/as_built_drawing_kmz_TST-AAB-D06_LEVELS_STD_FOLDERED_STD_ICONS.kmz"),
                 "",
                 "",
@@ -843,7 +843,7 @@ mod tests {
             assert_eq!(po, "100001_Batch1_Demo");
             assert_eq!(vendor, "EXAMPLE INDONESIA, PT");
 
-            let (name_no_meta, _, _) = crate::task8_audit::resolve_delivered_name(
+            let (name_no_meta, _, _) = crate::audit::resolve_delivered_name(
                 Path::new("Input/April/TST-AAE-D04/TST-AAE-D04_LEVELS_STD_FOLDERED_STD_ICONS.kmz"),
                 "",
                 "",
